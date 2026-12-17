@@ -31,11 +31,17 @@
     body { margin: 0; background: var(--fondo); color: var(--tinta); }
     button, select { font: inherit; }
     .pagina { width: min(1160px, calc(100% - 48px)); margin: 0 auto; padding: 30px 0 36px; }
-    .barra-superior { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 34px; }
-    .marca { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.02em; }
-    .marca-icono { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: var(--tinta); color: white; font-size: 13px; letter-spacing: .04em; }
-    .marca small { display: block; margin-top: 2px; color: var(--suave); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-    .estado { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--borde); border-radius: 999px; background: rgba(255,255,255,.75); color: var(--texto); font-size: 12px; font-weight: 650; }
+    .barra-superior { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 34px; padding: 12px 16px; border: 1px solid rgba(117, 70, 0, .12); border-radius: 16px; background: linear-gradient(112deg, #ffd84d 0%, #ffb13d 52%, #ff9138 100%); color: #382300; }
+    .marca { display: flex; align-items: center; gap: 11px; color: #382300; font-weight: 750; letter-spacing: -.02em; }
+    .marca-icono { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: rgba(255,255,255,.72); color: #553100; font-size: 13px; letter-spacing: .04em; }
+    .marca-identidad { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 7px; row-gap: 1px; }
+    .marca small { grid-column: 1 / -1; display: block; margin-top: 2px; color: #5a3b12; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    /* Bandera peruana en franjas verticales para que se vea igual en todos los equipos. */
+    .bandera-peru { display: inline-flex; width: 27px; height: 18px; overflow: hidden; border: 1px solid rgba(56, 35, 0, .18); border-radius: 3px; box-shadow: 0 1px 2px rgba(56, 35, 0, .12); }
+    .bandera-peru span { flex: 1; }
+    .bandera-peru span:first-child, .bandera-peru span:last-child { background: #d91023; }
+    .bandera-peru span:nth-child(2) { background: #fff; }
+    .estado { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid rgba(78, 48, 0, .16); border-radius: 999px; background: rgba(255,255,255,.76); color: #44300e; font-size: 12px; font-weight: 700; }
     .estado-punto { width: 8px; height: 8px; border-radius: 50%; background: #d69b24; box-shadow: 0 0 0 3px #fff4d6; }
     .estado.ok .estado-punto { background: #159477; box-shadow: 0 0 0 3px #dcf4ec; }
     .estado.error .estado-punto { background: #c24148; box-shadow: 0 0 0 3px #ffe5e5; }
@@ -139,7 +145,11 @@
     <header class="barra-superior">
       <div class="marca" aria-label="AI Fácil, análisis de oportunidad">
         <span class="marca-icono" aria-hidden="true">AF</span>
-        <span>AI Fácil<small>Inteligencia territorial</small></span>
+        <span class="marca-identidad">
+          <span>AI Fácil</span>
+          <span class="bandera-peru" role="img" aria-label="Bandera del Perú"><span></span><span></span><span></span></span>
+          <small>Inteligencia territorial</small>
+        </span>
       </div>
       <div class="estado" id="estado-carga" role="status" aria-live="polite">
         <span class="estado-punto" aria-hidden="true"></span>
