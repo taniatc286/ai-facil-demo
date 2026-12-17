@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f6">
+  <title>Público potencial | AI Fácil</title>
+  <style>
+    /* Paleta y medidas generales del tablero. */
+    :root {
+      color-scheme: light;
+      --fondo: #f4f7f6;
+      --papel: #ffffff;
+      --tinta: #17333b;
+      --texto: #486168;
+      --suave: #71858a;
+      --borde: #dfe8e6;
+      --verde: #087e75;
+      --verde-claro: #e1f4ef;
+      --rojo: #b33c42;
+      --rojo-claro: #fff0ef;
+      --amarillo: #9a6800;
+      --amarillo-claro: #fff5d8;
+      --sombra: 0 14px 36px rgba(29, 65, 68, .07);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fondo); color: var(--tinta); }
+    button, select { font: inherit; }
+    .pagina { width: min(1160px, calc(100% - 48px)); margin: 0 auto; padding: 30px 0 36px; }
+    .barra-superior { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 34px; }
+    .marca { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.02em; }
+    .marca-icono { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: var(--tinta); color: white; font-size: 13px; letter-spacing: .04em; }
+    .marca small { display: block; margin-top: 2px; color: var(--suave); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+    .estado { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--borde); border-radius: 999px; background: rgba(255,255,255,.75); color: var(--texto); font-size: 12px; font-weight: 650; }
+    .estado-punto { width: 8px; height: 8px; border-radius: 50%; background: #d69b24; box-shadow: 0 0 0 3px #fff4d6; }
+    .estado.ok .estado-punto { background: #159477; box-shadow: 0 0 0 3px #dcf4ec; }
+    .estado.error .estado-punto { background: #c24148; box-shadow: 0 0 0 3px #ffe5e5; }
+
+    .intro { max-width: 780px; margin-bottom: 27px; }
+    .sobrelinea { margin: 0 0 12px; color: var(--verde); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: 0; font-size: clamp(34px, 5vw, 54px); line-height: 1.04; letter-spacing: -.055em; }
+    .intro p:last-child { max-width: 700px; margin: 16px 0 0; color: var(--texto); font-size: 16px; line-height: 1.65; }
+    .alerta { display: none; margin: 0 0 20px; padding: 15px 17px; border: 1px solid #efc4c3; border-radius: 13px; background: #fff5f4; color: #792d32; font-size: 14px; line-height: 1.55; }
+    .alerta.visible { display: block; }
+
+    .indicadores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-bottom: 18px; }
+    .tarjeta { min-height: 144px; padding: 20px 21px; border: 1px solid var(--borde); border-radius: 17px; background: var(--papel); box-shadow: var(--sombra); }
+    .tarjeta-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tarjeta-etiqueta { color: var(--texto); font-size: 13px; font-weight: 650; }
+    .icono-metrica { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: var(--verde-claro); color: var(--verde); font-size: 15px; font-weight: 800; }
+    .tarjeta.roja .icono-metrica { background: var(--rojo-claro); color: var(--rojo); }
+    .valor { display: block; margin-top: 16px; font-size: clamp(28px, 3.5vw, 37px); font-weight: 760; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+    .nota-metrica { display: block; margin-top: 5px; color: var(--suave); font-size: 12px; }
+
+    .panel { margin-top: 18px; border: 1px solid var(--borde); border-radius: 18px; background: var(--papel); box-shadow: var(--sombra); }
+    .panel-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 22px 24px 17px; }
+    .panel-kicker { margin: 0 0 6px; color: var(--verde); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -.025em; }
+    .panel-descripcion { margin: 6px 0 0; color: var(--suave); font-size: 13px; line-height: 1.5; }
+    .chart-wrap { padding: 5px 24px 24px; }
+    .barras { display: grid; gap: 12px; }
+    .barra-fila { display: grid; grid-template-columns: minmax(125px, 195px) minmax(80px, 1fr) 88px; align-items: center; gap: 14px; min-height: 25px; }
+    .barra-nombre { overflow: hidden; color: var(--texto); font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .barra-fondo { height: 11px; overflow: hidden; border-radius: 999px; background: #edf2f1; }
+    .barra-valor { display: block; width: var(--ancho, 0%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #cf6261, #b33c42); }
+    .barra-numero { color: var(--tinta); font-size: 12px; font-weight: 720; text-align: right; font-variant-numeric: tabular-nums; }
+    .vacio-grafico { padding: 18px; border: 1px dashed var(--borde); border-radius: 12px; color: var(--suave); font-size: 13px; text-align: center; }
+
+    .tabla-panel { margin-top: 18px; }
+    .tabla-cabecera { align-items: center; }
+    .filtro { display: grid; gap: 5px; min-width: 150px; color: var(--suave); font-size: 11px; font-weight: 700; }
+    .filtro select { width: 100%; padding: 9px 32px 9px 11px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; color: var(--tinta); font-size: 13px; cursor: pointer; }
+    .filtro select:focus-visible { outline: 3px solid #9ddbd0; outline-offset: 2px; }
+    .tabla-contenedor { overflow-x: auto; border-top: 1px solid var(--borde); border-radius: 0 0 18px 18px; scrollbar-color: #b8c9c5 #f3f6f5; }
+    table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; }
+    th { padding: 12px 16px; background: #f7faf9; color: var(--suave); font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+    th:first-child, td:first-child { padding-left: 24px; }
+    th:last-child, td:last-child { padding-right: 24px; }
+    td { padding: 13px 16px; border-top: 1px solid #edf1f0; color: var(--texto); font-size: 13px; white-space: nowrap; }
+    tbody tr:hover { background: #fbfdfc; }
+    .nombre-distrito { color: var(--tinta); font-weight: 700; }
+    .numero-tabla { text-align: right; font-variant-numeric: tabular-nums; }
+    th.numero-tabla { text-align: right; }
+    .semáforo { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+    .semáforo.rojo { background: var(--rojo-claro); color: #8e2931; }
+    .semáforo.amarillo { background: var(--amarillo-claro); color: #795300; }
+    .semáforo.verde { background: var(--verde-claro); color: #146b59; }
+    .tabla-vacia { padding: 25px; color: var(--suave); text-align: center; }
+    .pie { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px; margin-top: 23px; padding: 0 3px; color: var(--suave); font-size: 12px; line-height: 1.6; }
+    .pie p { margin: 0; }
+    .pie strong { color: var(--texto); }
+    .pie .fuente { grid-column: 1 / -1; }
+    .solo-lectores { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 680px) {
+      .pagina { width: min(100% - 32px, 560px); padding-top: 20px; }
+      .barra-superior { margin-bottom: 27px; }
+      .indicadores { gap: 10px; }
+      .tarjeta { min-height: 132px; padding: 16px; }
+      .tarjeta-etiqueta { font-size: 12px; }
+      .panel-cabecera { padding: 19px 18px 15px; }
+      .chart-wrap { padding: 5px 18px 20px; }
+      th:first-child, td:first-child { padding-left: 18px; }
+      th:last-child, td:last-child { padding-right: 18px; }
+    }
+    @media (max-width: 480px) {
+      .pagina { width: calc(100% - 30px); padding-top: 16px; }
+      .marca { font-size: 14px; }
+      .marca-icono { width: 34px; height: 34px; }
+      .estado { padding: 7px 9px; font-size: 10px; }
+      h1 { font-size: clamp(33px, 10vw, 43px); }
+      .intro p:last-child { font-size: 14px; }
+      .indicadores { grid-template-columns: 1fr; }
+      .tarjeta { min-height: auto; padding: 14px 16px; }
+      .valor { margin-top: 9px; font-size: 29px; }
+      .nota-metrica { margin-top: 2px; }
+      .panel-cabecera { padding: 17px 15px 13px; }
+      .chart-wrap { padding: 5px 15px 18px; }
+      .barra-fila { grid-template-columns: minmax(88px, 112px) minmax(50px, 1fr) 68px; gap: 8px; }
+      .barra-nombre { font-size: 11px; }
+      .barra-numero { font-size: 11px; }
+      .tabla-cabecera { align-items: flex-start; flex-direction: column; }
+      .filtro { width: 100%; }
+      .pie { grid-template-columns: 1fr; gap: 10px; }
+      .pie .fuente { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .barra-valor { transition: width .45s ease; }
+      tbody tr { transition: background-color .15s ease; }
+    }
+  </style>
+</head>
+<body>
+  <main class="pagina">
+    <header class="barra-superior">
+      <div class="marca" aria-label="AI Fácil, análisis de oportunidad">
+        <span class="marca-icono" aria-hidden="true">AF</span>
+        <span>AI Fácil<small>Inteligencia territorial</small></span>
+      </div>
+      <div class="estado" id="estado-carga" role="status" aria-live="polite">
+        <span class="estado-punto" aria-hidden="true"></span>
+        <span id="texto-estado">Conectando con Supabase…</span>
+      </div>
+    </header>
+
+    <!-- 1. Título y explicación del tablero. -->
+    <section class="intro" aria-labelledby="titulo-principal">
+      <p class="sobrelinea">Lima Metropolitana · Callao</p>
+      <h1 id="titulo-principal">¿Dónde está el público potencial de AI Fácil?</h1>
+      <p>Compara el tamaño del público potencial y la presencia actual de clientes por distrito para encontrar dónde conviene reforzar la llegada de AI Fácil.</p>
+    </section>
+
+    <div class="alerta" id="mensaje-error" role="alert"></div>
+
+    <!-- 2. Indicadores calculados únicamente con los registros recibidos. -->
+    <section class="indicadores" aria-label="Indicadores generales">
+      <article class="tarjeta">
+        <div class="tarjeta-cabecera"><span class="tarjeta-etiqueta">Público potencial total</span><span class="icono-metrica" aria-hidden="true">◎</span></div>
+        <strong class="valor" id="total-potencial">—</strong>
+        <span class="nota-metrica">Estimación para los distritos incluidos</span>
+      </article>
+      <article class="tarjeta">
+        <div class="tarjeta-cabecera"><span class="tarjeta-etiqueta">Clientes totales</span><span class="icono-metrica" aria-hidden="true">↗</span></div>
+        <strong class="valor" id="total-clientes">—</strong>
+        <span class="nota-metrica">Clientes sintéticos con internet fijo</span>
+      </article>
+      <article class="tarjeta roja">
+        <div class="tarjeta-cabecera"><span class="tarjeta-etiqueta">Distritos en rojo</span><span class="icono-metrica" aria-hidden="true">!</span></div>
+        <strong class="valor" id="total-rojos">—</strong>
+        <span class="nota-metrica">Tercil 1 · menor penetración</span>
+      </article>
+    </section>
+
+    <!-- 3. Barras HTML/CSS, de mayor a menor público potencial. -->
+    <section class="panel" aria-labelledby="titulo-grafico">
+      <div class="panel-cabecera">
+        <div>
+          <p class="panel-kicker">Oportunidad prioritaria</p>
+          <h2 id="titulo-grafico">Distritos rojos con más público potencial</h2>
+          <p class="panel-descripcion">Los 10 distritos en tercil 1 con mayor público potencial.</p>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="barras" id="grafico" aria-label="Gráfico de barras de público potencial"></div>
+      </div>
+    </section>
+
+    <!-- 4. Tabla completa con filtro y orden ascendente de penetración. -->
+    <section class="panel tabla-panel" aria-labelledby="titulo-tabla">
+      <div class="panel-cabecera tabla-cabecera">
+        <div>
+          <p class="panel-kicker">Detalle territorial</p>
+          <h2 id="titulo-tabla">Todos los distritos</h2>
+          <p class="panel-descripcion" id="conteo-distritos">Esperando datos…</p>
+        </div>
+        <label class="filtro" for="filtro-provincia">Filtrar por provincia
+          <select id="filtro-provincia" name="provincia">
+            <option value="Todas">Todas</option>
+            <option value="Lima">Lima</option>
+            <option value="Callao">Callao</option>
+          </select>
+        </label>
+      </div>
+      <div class="tabla-contenedor" tabindex="0" aria-label="Tabla desplazable de distritos">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Distrito</th>
+              <th scope="col">Provincia</th>
+              <th scope="col" class="numero-tabla">Público potencial</th>
+              <th scope="col" class="numero-tabla">Clientes</th>
+              <th scope="col" class="numero-tabla">Penetración / 10 mil</th>
+              <th scope="col">Semáforo</th>
+            </tr>
+          </thead>
+          <tbody id="filas-distritos">
+            <tr><td class="tabla-vacia" colspan="6">Cargando distritos…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Fuente, datos sintéticos y supuesto de cálculo. -->
+    <footer class="pie">
+      <p class="fuente"><strong>Fuente:</strong> Censos Nacionales de Población y Vivienda 2025, INEI.</p>
+      <p><strong>Nota:</strong> los clientes de AI Fácil son datos sintéticos y no representan personas reales.</p>
+      <p><strong>Supuesto:</strong> público potencial = población de 15 años a más × porcentaje de hogares con internet fijo.</p>
+    </footer>
+  </main>
+
+  <!-- La URL y la clave publicable se leen desde config.js; no se escriben aquí. -->
+  <script src="./config.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const formatoEntero = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 0 });
+      const formatoTasa = new Intl.NumberFormat("es-PE", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      const estado = document.getElementById("estado-carga");
+      const textoEstado = document.getElementById("texto-estado");
+      const alerta = document.getElementById("mensaje-error");
+      const tabla = document.getElementById("filas-distritos");
+      const filtro = document.getElementById("filtro-provincia");
+      let distritos = [];
+
+      // Convierte valores numéricos de la vista sin fabricar datos ausentes.
+      function numero(valor) {
+        if (valor === null || valor === undefined || valor === "") return null;
+        const resultado = Number(valor);
+        return Number.isFinite(resultado) ? resultado : null;
+      }
+
+      function entero(valor) {
+        return valor === null ? "—" : formatoEntero.format(valor);
+      }
+
+      function tasa(valor) {
+        const valorNumerico = numero(valor);
+        return valorNumerico === null ? "—" : formatoTasa.format(valorNumerico);
+      }
+
+      function mostrarError(mensaje) {
+        alerta.textContent = mensaje;
+        alerta.classList.add("visible");
+        estado.classList.add("error");
+        textoEstado.textContent = "No se pudo cargar";
+      }
+
+      function etiquetaSemaforo(tercil) {
+        const valor = Number(tercil);
+        if (valor === 1) return { texto: "🔴 Oportunidad", clase: "rojo" };
+        if (valor === 2) return { texto: "🟡 Por reforzar", clase: "amarillo" };
+        if (valor === 3) return { texto: "🟢 Cubierto", clase: "verde" };
+        return { texto: "Sin clasificar", clase: "amarillo" };
+      }
+
+      // Resume las métricas del conjunto que devuelve la vista.
+      function dibujarIndicadores(filas) {
+        const sumaCompleta = columna => {
+          const valores = filas.map(fila => numero(fila[columna]));
+          return valores.length && valores.every(valor => valor !== null)
+            ? valores.reduce((suma, valor) => suma + valor, 0)
+            : null;
+        };
+        const potencial = sumaCompleta("publico_potencial");
+        const clientes = sumaCompleta("clientes");
+        const rojos = filas.some(fila => numero(fila.tercil) === null)
+          ? null
+          : filas.filter(fila => Number(fila.tercil) === 1).length;
+        document.getElementById("total-potencial").textContent = entero(potencial);
+        document.getElementById("total-clientes").textContent = entero(clientes);
+        document.getElementById("total-rojos").textContent = entero(rojos);
+      }
+
+      // Dibuja barras proporcionadas al mayor público potencial del grupo rojo.
+      function dibujarGrafico(filas) {
+        const destino = document.getElementById("grafico");
+        destino.replaceChildren();
+        const rojos = filas
+          .filter(fila => Number(fila.tercil) === 1)
+          .sort((a, b) => (numero(b.publico_potencial) ?? -Infinity) - (numero(a.publico_potencial) ?? -Infinity))
+          .slice(0, 10);
+
+        if (!rojos.length) {
+          const vacio = document.createElement("p");
+          vacio.className = "vacio-grafico";
+          vacio.textContent = "La vista no devolvió distritos en rojo. Comprueba que haya datos y permisos de lectura.";
+          destino.append(vacio);
+          return;
+        }
+
+        const maximo = Math.max(...rojos.map(fila => numero(fila.publico_potencial) ?? 0), 0);
+        for (const fila of rojos) {
+          const valor = numero(fila.publico_potencial);
+          const linea = document.createElement("div");
+          linea.className = "barra-fila";
+          const nombre = document.createElement("span");
+          nombre.className = "barra-nombre";
+          nombre.textContent = fila.distrito || "Distrito sin nombre";
+          const fondo = document.createElement("span");
+          fondo.className = "barra-fondo";
+          fondo.setAttribute("aria-hidden", "true");
+          const barra = document.createElement("span");
+          barra.className = "barra-valor";
+          barra.style.setProperty("--ancho", `${maximo > 0 && valor !== null ? Math.max(2, valor / maximo * 100) : 0}%`);
+          fondo.append(barra);
+          const etiqueta = document.createElement("span");
+          etiqueta.className = "barra-numero";
+          etiqueta.textContent = entero(valor);
+          linea.append(nombre, fondo, etiqueta);
+          destino.append(linea);
+        }
+      }
+
+      // Ordena de menor a mayor tasa, manteniendo tasas ausentes al final.
+      function ordenarPorPenetracion(filas) {
+        return [...filas].sort((a, b) => {
+          const tasaA = numero(a.penetracion_x10mil);
+          const tasaB = numero(b.penetracion_x10mil);
+          if (tasaA === null && tasaB === null) return String(a.distrito).localeCompare(String(b.distrito), "es");
+          if (tasaA === null) return 1;
+          if (tasaB === null) return -1;
+          return tasaA - tasaB || String(a.distrito).localeCompare(String(b.distrito), "es");
+        });
+      }
+
+      function celda(texto, clase) {
+        const elemento = document.createElement("td");
+        if (clase) elemento.className = clase;
+        elemento.textContent = texto;
+        return elemento;
+      }
+
+      // Actualiza el detalle según la provincia elegida por la persona.
+      function dibujarTabla() {
+        const provincia = filtro.value;
+        const visibles = ordenarPorPenetracion(distritos.filter(fila => provincia === "Todas" || fila.provincia === provincia));
+        tabla.replaceChildren();
+        document.getElementById("conteo-distritos").textContent = `${formatoEntero.format(visibles.length)} distritos · ordenados por menor penetración`;
+
+        if (!visibles.length) {
+          const fila = document.createElement("tr");
+          const vacia = celda("No hay datos visibles. Verifica que la vista tenga filas y permisos de lectura.", "tabla-vacia");
+          vacia.colSpan = 6;
+          fila.append(vacia);
+          tabla.append(fila);
+          return;
+        }
+
+        for (const distrito of visibles) {
+          const fila = document.createElement("tr");
+          const semaforo = etiquetaSemaforo(distrito.tercil);
+          fila.append(
+            celda(distrito.distrito || "—", "nombre-distrito"),
+            celda(distrito.provincia || "—"),
+            celda(entero(numero(distrito.publico_potencial)), "numero-tabla"),
+            celda(entero(numero(distrito.clientes)), "numero-tabla"),
+            celda(tasa(distrito.penetracion_x10mil), "numero-tabla"),
+          );
+          const semaforoCelda = document.createElement("td");
+          const distintivo = document.createElement("span");
+          distintivo.className = `semáforo ${semaforo.clase}`;
+          distintivo.textContent = semaforo.texto;
+          semaforoCelda.append(distintivo);
+          fila.append(semaforoCelda);
+          tabla.append(fila);
+        }
+      }
+
+      async function iniciar() {
+        try {
+          // SUPABASE_URL y SUPABASE_KEY están declaradas en el archivo config.js.
+          if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_KEY === "undefined" || !SUPABASE_URL || !SUPABASE_KEY) {
+            throw new Error("No se encontraron SUPABASE_URL y SUPABASE_KEY en config.js.");
+          }
+
+          const columnas = "ubigeo,distrito,provincia,publico_potencial,clientes,penetracion_x10mil,tercil";
+          const url = `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/oportunidad_distrito?select=${columnas}`;
+          const respuesta = await fetch(url, {
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+              Accept: "application/json"
+            }
+          });
+
+          if (!respuesta.ok) {
+            const detalle = await respuesta.text();
+            throw new Error(`Supabase respondió ${respuesta.status}. ${detalle.slice(0, 220)}`);
+          }
+
+          const datos = await respuesta.json();
+          if (!Array.isArray(datos)) throw new Error("Supabase devolvió una respuesta inesperada; se esperaba una lista de distritos.");
+          distritos = datos;
+          estado.classList.add("ok");
+          textoEstado.textContent = `${formatoEntero.format(datos.length)} distritos cargados`;
+
+          if (!datos.length) {
+            mostrarError("La vista respondió, pero no devolvió distritos. Comprueba que las tablas tengan datos y que las políticas RLS permitan la lectura de oportunidad_distrito y de sus tablas base.");
+          }
+
+          dibujarIndicadores(datos);
+          dibujarGrafico(datos);
+          dibujarTabla();
+        } catch (error) {
+          console.error("No se pudo cargar el tablero:", error);
+          mostrarError(`No se pudieron cargar los datos. ${error.message || "Revisa la conexión y vuelve a intentarlo."}`);
+          document.getElementById("conteo-distritos").textContent = "Datos no disponibles";
+          tabla.innerHTML = "";
+          const fila = document.createElement("tr");
+          const celdaError = celda("La tabla no está disponible hasta recuperar la conexión.", "tabla-vacia");
+          celdaError.colSpan = 6;
+          fila.append(celdaError);
+          tabla.append(fila);
+          document.getElementById("grafico").innerHTML = "";
+        }
+      }
+
+      filtro.addEventListener("change", dibujarTabla);
+      iniciar();
+    })();
+  </script>
+</body>
+</html>
